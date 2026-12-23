@@ -4,6 +4,8 @@
 set -u
 
 export N8N_PORT="${N8N_INTERNAL_PORT:-5679}"
+# n8n's task broker defaults to 5679 too; move it off n8n's own port.
+export N8N_RUNNERS_BROKER_PORT="${N8N_RUNNERS_BROKER_PORT:-5680}"
 export N8N_LISTEN_ADDRESS="127.0.0.1"
 # n8n sits behind our proxy + Altare's HTTPS proxy.
 export N8N_PROXY_HOPS="${N8N_PROXY_HOPS:-2}"
