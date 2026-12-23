@@ -19,7 +19,16 @@ export TRUST_PROXY="${TRUST_PROXY:-1}"
 export NODE_ENV="production"
 
 if [ -z "${ENCRYPTION_KEY:-}" ]; then
-  echo "[combined] WARNING: ENCRYPTION_KEY is not set; FreeLLMAPI will refuse to start." >&2
+  # No env key: generate one on first boot and persist it next to the DB,
+  # so the setup needs no manual secret handling. Setting ENCRYPTION_KEY
+  # in the app environment overrides this file.
+  KEY_FILE="$LLM_DATA_DIR/.encryption-key"
+  if [ ! -s "$KEY_FILE" ]; then
+    (umask 077 && head -c 32 /dev/urandom | od -An -tx1 | tr -d ' \n' > "$KEY_FILE")
+    echo "[combined] generated FreeLLMAPI ENCRYPTION_KEY (persisted in data folder)"
+  fi
+  ENCRYPTION_KEY="$(cat "$KEY_FILE")"
+  export ENCRYPTION_KEY
 fi
 
 run_llm() {
